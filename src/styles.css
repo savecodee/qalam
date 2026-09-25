@@ -1,0 +1,449 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f3ecdf;
+  --color-sheet: #fffaf3;
+  --color-ink: #1c1612;
+  --color-muted: #74685c;
+  --color-line: #e4d8c6;
+  --color-brass: #8f3d22;
+  --color-brass-deep: #732f1b;
+  --color-brass-ink: #fffaf3;
+  --color-brass-soft: #f6e6dc;
+  --color-peer-pine: #24574c;
+  --color-peer-slate: #3e4d6b;
+  --color-peer-ochre: #6d5324;
+  --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, "Segoe UI", tahoma, sans-serif;
+  --font-display: "Fraunces", "IBM Plex Sans Arabic", ui-serif, georgia, serif;
+  --shadow-sheet: 0 18px 40px rgb(28 22 18 / 0.06);
+  --radius-sheet: 1.25rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  body::before {
+    content: "";
+    display: block;
+    height: 4px;
+    background: var(--color-brass);
+  }
+
+  ::selection {
+    background: var(--color-brass-soft);
+    color: var(--color-ink);
+  }
+}
+
+.qalam-mark {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--color-brass);
+}
+
+.qalam-sheet {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-sheet);
+  padding-block: 1.35rem 1rem;
+  padding-inline: 1.15rem 1.2rem;
+  padding-inline-start: 1.55rem;
+}
+
+.qalam-sheet::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  bottom: 0;
+  width: 0.4rem;
+  background: var(--color-brass);
+  border-start-start-radius: inherit;
+  border-end-start-radius: inherit;
+}
+
+.qalam-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  background: var(--color-brass);
+  color: var(--color-brass-ink);
+  font-weight: 500;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.qalam-btn:hover {
+  background: var(--color-brass-deep);
+}
+
+.qalam-btn:active {
+  transform: translateY(1px);
+}
+
+.qalam-btn:disabled {
+  opacity: 0.55;
+}
+
+a.qalam-btn {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.qalam-btn-ghost {
+  background: transparent;
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+}
+
+.qalam-btn-ghost:hover {
+  background: var(--color-brass-soft);
+}
+
+.qalam-input {
+  width: 100%;
+  min-height: 2.75rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: 0.8rem;
+  padding-inline: 0.9rem;
+}
+
+.qalam-input:focus,
+.qalam-name:focus {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 1px;
+}
+
+.qalam-input::placeholder,
+.qalam-name::placeholder,
+.qalam-title::placeholder,
+.qalam-body::placeholder {
+  color: var(--color-muted);
+}
+
+.qalam-recent {
+  display: flex;
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding-block: 0.55rem;
+  text-align: start;
+  background: transparent;
+  color: inherit;
+}
+
+.qalam-recent:hover {
+  color: var(--color-brass);
+}
+
+.qalam-code {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.85rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-sheet);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.qalam-back-icon {
+  transform: scaleX(1);
+}
+
+[dir="rtl"] .qalam-back-icon {
+  transform: scaleX(-1);
+}
+
+.qalam-guest-tag {
+  display: inline-flex;
+  margin-bottom: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-brass-soft);
+  color: var(--color-brass);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.qalam-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--peer, var(--color-brass));
+  color: var(--color-brass-ink);
+  font-weight: 600;
+  flex: none;
+}
+
+.qalam-name {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  border: 0;
+  color: var(--color-ink);
+  font-weight: 600;
+  padding-block: 0.25rem;
+}
+
+.qalam-field {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.qalam-title,
+.qalam-body {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  resize: none;
+}
+
+.qalam-title:focus,
+.qalam-body:focus {
+  outline: none;
+}
+
+.qalam-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.75rem;
+  line-height: 1.3;
+}
+
+.qalam-body {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  min-height: 46vh;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.qalam-rule {
+  height: 1px;
+  margin-block: 0.85rem 1rem;
+  background: var(--color-line);
+}
+
+.qalam-carets {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.qalam-caret {
+  position: absolute;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--peer, var(--color-brass));
+}
+
+.qalam-flag {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  inset-inline-start: 0;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--peer, var(--color-brass));
+  color: var(--color-brass-ink);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  font-weight: 600;
+  padding: 0.12rem 0.4rem;
+}
+
+.qalam-peer-0 {
+  --peer: var(--color-brass);
+}
+.qalam-peer-1 {
+  --peer: var(--color-peer-pine);
+}
+.qalam-peer-2 {
+  --peer: var(--color-peer-slate);
+}
+.qalam-peer-3 {
+  --peer: var(--color-peer-ochre);
+}
+
+@media (min-width: 768px) {
+  .qalam-title {
+    font-size: 2.35rem;
+  }
+  .qalam-sheet {
+    padding-block: 1.6rem 1.15rem;
+    padding-inline: 1.5rem 1.75rem;
+    padding-inline-start: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qalam-btn {
+    transition: none;
+  }
+}
+
+.qalam-doc {
+  padding-top: 1rem;
+  padding-bottom: max(1rem, var(--kb, 0px));
+}
+
+.qalam-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+
+.qalam-share {
+  margin-bottom: 1rem;
+  min-width: 0;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-sheet);
+}
+
+.qalam-share-code {
+  margin-top: 0.2rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+}
+
+.qalam-tools-bar {
+  display: flex;
+  justify-content: flex-end;
+  position: sticky;
+  top: 0.5rem;
+  z-index: 4;
+  margin-bottom: 0.75rem;
+}
+
+.qalam-focus .qalam-sheet {
+  box-shadow: none;
+}
+
+.qalam-focus .qalam-body {
+  min-height: max(16rem, calc(100dvh - 16rem - var(--kb, 0px)));
+}
+
+.qalam-focus .qalam-invite,
+.qalam-focus .qalam-status,
+[data-share="open"] .qalam-invite {
+  display: none;
+}
+
+.qalam-invite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.8rem;
+  background: var(--color-brass-soft);
+  color: var(--color-ink);
+  line-height: 1.5;
+}
+
+.qalam-status {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.qalam-status-warn {
+  color: var(--color-brass);
+}
+
+.qalam-recent-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.qalam-recent-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-block: 0.55rem;
+}
+
+.qalam-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: 999px;
+  color: var(--color-muted);
+  background: transparent;
+}
+
+.qalam-icon-btn:hover {
+  background: var(--color-brass-soft);
+  color: var(--color-brass);
+}
+
+@media (min-width: 640px) {
+  .qalam-doc {
+    padding-top: 1.5rem;
+  }
+}
