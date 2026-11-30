@@ -19,7 +19,11 @@ const signalSchema = z.object({
   }),
 });
 const leaveSchema = z.object({ op: z.literal("leave"), room: ID, peer: ID });
-const postSchema = z.discriminatedUnion("op", [signalSchema, leaveSchema]);
+const updateSchema = z.object({
+  op: z.literal("update"), room: ID, from: ID,
+  payload: z.unknown().refine((v) => v !== undefined && JSON.stringify(v).length <= 32768),
+});
+const postSchema = z.discriminatedUnion("op", [signalSchema, leaveSchema, updateSchema]);
 
 const PEER_TTL_SECONDS = 30;
 const SIGNAL_TTL_SECONDS = 60;
@@ -50,6 +54,11 @@ function ensureSchema(sql: Sql): Promise<void> {
          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
        )`,
     );
+    await sql.query(`CREATE TABLE IF NOT EXISTS qalam_updates (
+      id BIGSERIAL PRIMARY KEY, room TEXT NOT NULL, from_peer TEXT NOT NULL,
+      payload JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`);
+    await sql.query(`CREATE INDEX IF NOT EXISTS qalam_updates_room ON qalam_updates(room, id)`);
     await sql.query(
       `CREATE INDEX IF NOT EXISTS webrtc_signals_inbox
          ON webrtc_signals (room, to_peer, id)`,
@@ -140,7 +149,13 @@ async function handleGet(url: URL): Promise<Response> {
      ORDER BY id LIMIT 200`,
     [room, peer, since],
   );
-  const body: RtcPollResponse = {
+  const updateSince = Math.max(0, Number(url.searchParams.get("updatesSince")) || 0);
+  const updates = await sql.query<{id: number; from_peer: string; payload: unknown}>(
+    `SELECT id, from_peer, payload FROM qalam_updates WHERE room = $1 AND id > $2 ORDER BY id LIMIT 500`,
+    [room, updateSince],
+  );
+  const body = {
+    updates: updates.map(r => ({id: r.id, from: r.from_peer, payload: asPayload(r.payload)})),
     peers: await roster(sql, room),
     signals: rows.map((r) => ({
       id: r.id,
@@ -165,7 +180,10 @@ async function handlePost(request: Request): Promise<Response> {
   const sql = await getSql();
   await ensureSchema(sql);
 
-  if (msg.op === "signal") {
+  if (msg.op === "update") {
+    await sql.query(`INSERT INTO qalam_updates(room, from_peer, payload) VALUES ($1, $2, $3::jsonb)`,
+      [msg.room, msg.from, JSON.stringify(msg.payload)]);
+  } else if (msg.op === "signal") {
     await sql.query(
       `INSERT INTO webrtc_signals (room, to_peer, from_peer, kind, payload)
        VALUES ($1, $2, $3, $4, $5::jsonb)`,
