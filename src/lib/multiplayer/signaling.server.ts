@@ -104,7 +104,7 @@ async function prune(sql: Sql) {
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json", "cache-control": "no-store" },
+    headers: { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "GET, POST, OPTIONS" },
   });
 }
 
@@ -200,6 +200,7 @@ async function handlePost(request: Request): Promise<Response> {
 
 export async function handleSignaling(request: Request): Promise<Response> {
   try {
+    if (request.method === "OPTIONS") return json({ ok: true });
     if (request.method === "GET") return await handleGet(new URL(request.url));
     if (request.method === "POST") return await handlePost(request);
     return json({ error: "method not allowed" }, 405);
