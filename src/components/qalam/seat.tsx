@@ -213,6 +213,10 @@ function LiveSeat({ code, guest }: { code: string; guest: boolean }) {
     };
   }, [code]);
 
+  useEffect(() => {
+    if (p2p.joined) sendFull();
+  }, [p2p.joined, sendFull]);
+
   const connectedKey = p2p.peers
     .filter((peer) => peer.connectionState === "connected")
     .map((peer) => peer.id)
@@ -314,7 +318,7 @@ function LiveSeat({ code, guest }: { code: string; guest: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cares, rev, title, body]);
 
-  const people = presence(p2p.peers, fresh, t.guestName);
+  const people = presence(p2p.joined ? p2p.peers.map(peer => ({ ...peer, connectionState: "connected" })) : p2p.peers, fresh, t.guestName);
   const failed = people.some((person) => person.mode === "failed");
   const showInvite = !guest && p2p.joined && people.length === 0;
   const words = wordCount(body);
