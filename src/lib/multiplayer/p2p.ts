@@ -27,6 +27,7 @@ export interface SignalRow {
   payload: unknown;
 }
 export interface RtcPollResponse {
+  updates?: {id: number; from: string; payload: unknown}[];
   peers: PeerRow[];
   signals: SignalRow[];
 }
@@ -101,6 +102,8 @@ export class P2PRoom {
   /** Per-remote-peer signal delivery chains (order-preserving). */
   private readonly signalQueues = new Map<string, Promise<void>>();
   private cursor = 0;
+  private updateCursor = 0;
+  private relayQueue: Promise<void> = Promise.resolve();
   private pollTimer: ReturnType<typeof setTimeout> | null = null;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private closed = false;
@@ -156,6 +159,19 @@ export class P2PRoom {
 
   /** Send reliably (ordered) to one peer, or to all when peerId is omitted. */
   send(data: unknown, peerId?: string): void {
+    const msg = data as {t?: string};
+    if (msg?.t === "u" || msg?.t === "c") {
+      this.relayQueue = this.relayQueue.catch(() => {}).then(async () => {
+        for (let attempt = 0; attempt < 4 && !this.closed; attempt++) {
+          try {
+            const res = await fetch("/api/rtc", {method: "POST", headers: {"content-type": "application/json"},
+              body: JSON.stringify({op: "update", room: this.opts.room, from: this.opts.selfId, payload: data})});
+            if (res.ok) return;
+          } catch { /* retry temporary network errors */ }
+          await new Promise(r => setTimeout(r, 500 * (attempt + 1)));
+        }
+      });
+    }
     const wire = JSON.stringify({ t: "d", d: data });
     const targets = peerId ? [this.peers.get(peerId)] : [...this.peers.values()];
     for (const slot of targets) {
@@ -191,6 +207,7 @@ export class P2PRoom {
       peer: this.opts.selfId,
       name: this.opts.name ?? "",
       since: String(this.cursor),
+      updatesSince: String(this.updateCursor),
     });
     const res = await fetch(`/api/rtc?${params}`);
     if (this.closed) return;
@@ -200,6 +217,10 @@ export class P2PRoom {
     if (!this.everPolled) {
       this.everPolled = true;
       this.opts.onConnected?.();
+    }
+    for (const update of body.updates ?? []) {
+      this.updateCursor = Math.max(this.updateCursor, update.id);
+      if (update.from !== this.opts.selfId) this.opts.onMessage?.(update.from, update.payload, "reliable");
     }
     this.reconcileRoster(body.peers);
     const roster = new Set(body.peers.map((p) => p.id));
